@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FixPilot AI - Technical Troubleshooting Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#eaf1ff;font-family:Arial,sans-serif}
+header{padding:24px;text-align:center;background:#111c30}
+h1{color:#55c8ff;margin:0}
+main{max-width:760px;margin:25px auto;padding:18px}
+.card{background:#152238;padding:20px;border-radius:16px}
+textarea{width:100%;height:130px;padding:14px;border-radius:10px;border:1px solid #40516d;background:#0b1425;color:white;font-size:16px}
+button{background:#16a5df;color:#00121c;border:0;padding:14px 22px;border-radius:10px;font-weight:bold;margin-top:12px;width:100%;font-size:16px}
+#answer{white-space:pre-wrap;line-height:1.7;margin-top:18px}
+small{color:#9eafc9}
+</style>
+</head>
+<body>
+<header>
+<h1>FixPilot AI</h1>
+<p>Technical Troubleshooting Assistant</p>
+</header>
+<main>
+<div class="card">
+<h2>Describe the equipment problem</h2>
+<p><small>Enter the equipment type, symptoms and measurements.</small></p>
+<textarea id="problem" placeholder="Example: Industrial power supply does not start. Input voltage is 24V..."></textarea>
+<button onclick="diagnose()">Analyze Problem</button>
+<div id="answer"></div>
+</div>
+<p><small>FixPilot AI – Early prototype. Suggestions must be verified by a qualified technician.</small></p>
+</main>
+<script>
+  
+function diagnose(){
+const p=document.getElementById('problem').value.trim();
+const a=document.getElementById('answer');
+if(!p){a.innerText="Please describe the problem first.";return;}
+a.innerText=
+"Problem received.\n\n"+
+"Initial troubleshooting checklist:\n"+
+"1. Confirm the equipment model and specifications.\n"+
+"2. Check the power source and external connections.\n"+
+"3. Record error codes and visible symptoms.\n"+
+"4. Compare measurements with the service manual.\n"+
+"5. Do not touch live circuits or bypass safety protections.\n\n"+
+"This prototype does not yet use an AI model. The analysis is a basic checklist.\n\n"+
+"Your description:\n"+p;
+}
+</script>
+</body>u
+</html>
