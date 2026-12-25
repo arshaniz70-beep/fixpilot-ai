@@ -2,131 +2,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FixPilot AI</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: #f1f5f9;
-      margin: 0;
-      padding: 24px;
-    }
-    main {
-      max-width: 700px;
-      margin: 35px auto;
-      background: #1e293b;
-      padding: 24px;
-      border-radius: 16px;
-    }
-    h1 { color: #38bdf8; }
-    textarea {
-      width: 100%;
-      min-height: 130px;
-      box-sizing: border-box;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    button {
-      background: #0284c7;
-      color: white;
-      border: 0;
-      padding: 13px 20px;
-      border-radius: 8px;
-      font-size: 16px;
-      margin-top: 12px;
-    }
-    #status, #answer {
-      white-space: pre-wrap;
-      line-height: 1.6;
-      margin-top: 18px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FixPilot AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09111f;color:#edf4ff;font-family:Arial,sans-serif;padding:24px}
+main{max-width:700px;margin:40px auto;background:#111e32;padding:24px;border-radius:16px}
+h1{color:#56c8ff}
+p{line-height:1.6;color:#c5d3e6}
+textarea{width:100%;height:150px;padding:14px;border-radius:10px;border:1px solid #456;background:#09111f;color:white;font-size:16px}
+button{margin-top:14px;padding:14px 20px;background:#168bd2;color:white;border:0;border-radius:9px;font-size:16px}
+#result{white-space:pre-wrap;line-height:1.7;margin-top:20px}
+</style>
 </head>
 <body>
 <main>
-  <h1>FixPilot AI</h1>
-  <p>AI Technical Troubleshooting Assistant</p>
-  <p>Describe the equipment and its problem.</p>
-
-  <textarea id="question" placeholder="Example: My 24V ultrasonic nebulizer produces less mist than before..."></textarea>
-  <br>
-  <button id="start">Start AI Assistant</button>
-  <div id="status">AI model is not loaded yet.</div>
-  <div id="answer"></div>
+<h1>FixPilot AI</h1>
+<p>Smart Technical Troubleshooting Assistant</p>
+<p>Describe your equipment problem below.</p>
+<textarea id="question" placeholder="Describe your equipment, model and symptoms..."></textarea>
+<br>
+<button onclick="diagnose()">Analyze Problem</button>
+<div id="result"></div>
 </main>
-
-<script type="module">
-import { CreateMLCEngine } from
-"https://esm.run/@mlc-ai/web-llm";
-
-const MODEL = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-
-const status = document.getElementById("status");
-const answer = document.getElementById("answer");
-const question = document.getElementById("question");
-const button = document.getElementById("start");
-
-let engine = null;
-
-button.addEventListener("click", async () => {
-  const prompt = question.value.trim();
-
-  if (!prompt) {
-    status.textContent = "Please describe the equipment problem first.";
-    return;
-  }
-
-  button.disabled = true;
-  answer.textContent = "";
-
-  try {
-    if (!navigator.gpu) {
-      throw new Error("WebGPU is not available in this browser.");
-    }
-
-    if (!engine) {
-      status.textContent = "Downloading and loading AI model. Please wait...";
-      engine = await CreateMLCEngine(MODEL, {
-        initProgressCallback: (progress) => {
-          status.textContent = progress.text || "Loading AI model...";
-        }
-      });
-    }
-
-    status.textContent = "Analyzing your problem...";
-
-    const result = await engine.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: `You are FixPilot AI, a cautious technical troubleshooting assistant.
-Help diagnose industrial, medical, electrical, laboratory, HVAC and automotive equipment.
-Ask only one important follow-up question at a time.
-Separate confirmed facts from possible causes.
-Never invent component values, pinouts, specifications or measurements.
-Start with safe checks. Never instruct users to touch live circuits or bypass safety protections.
-For medical equipment, state that qualified personnel must perform required safety and performance tests before clinical use.`
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      temperature: 0.3,
-      max_tokens: 500
-    });
-
-    answer.textContent = result.choices[0].message.content;
-    status.textContent = "Analysis complete.";
-  } catch (error) {
-    status.textContent = "Could not run AI: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
+<script>
+function diagnose(){
+const q=document.getElementById("question").value.trim();
+const r=document.getElementById("result");
+if(!q){r.textContent="Please describe the problem first.";return;}
+r.textContent=
+"Initial troubleshooting checklist:\n\n"+
+"1. Confirm the equipment model and specifications.\n"+
+"2. Check the power source and external connections.\n"+
+"3. Record error codes and visible symptoms.\n"+
+"4. Compare measurements with the service manual.\n"+
+"5. Do not touch live circuits or bypass safety protections.\n\n"+
+"Your description:\n"+q+
+"\n\nThis is a basic prototype, not an AI diagnosis yet.";
+}
 </script>
 </body>
 </html>
