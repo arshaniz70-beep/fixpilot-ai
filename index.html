@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,40 +6,88 @@
 <title>FixPilot AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#09111f;color:#edf4ff;font-family:Arial,sans-serif;padding:24px}
-main{max-width:700px;margin:40px auto;background:#111e32;padding:24px;border-radius:16px}
+body{margin:0;padding:20px;background:#09111f;color:#edf4ff;font-family:Arial,sans-serif}
+main{max-width:720px;margin:28px auto;background:#111e32;padding:24px;border-radius:16px}
 h1{color:#56c8ff}
 p{line-height:1.6;color:#c5d3e6}
-textarea{width:100%;height:150px;padding:14px;border-radius:10px;border:1px solid #456;background:#09111f;color:white;font-size:16px}
-button{margin-top:14px;padding:14px 20px;background:#168bd2;color:white;border:0;border-radius:9px;font-size:16px}
-#result{white-space:pre-wrap;line-height:1.7;margin-top:20px}
+textarea{width:100%;min-height:145px;padding:14px;border-radius:10px;border:1px solid #456;background:#09111f;color:white;font-size:16px}
+button{margin:10px 8px 0 0;padding:13px 17px;background:#168bd2;color:white;border:0;border-radius:9px;font-size:15px}
+button:disabled{opacity:.5}
+#status,#result{white-space:pre-wrap;line-height:1.65;margin-top:18px}
+.small{font-size:13px;color:#9eb0c8}
 </style>
 </head>
 <body>
 <main>
 <h1>FixPilot AI</h1>
 <p>Smart Technical Troubleshooting Assistant</p>
-<p>Describe your equipment problem below.</p>
-<textarea id="question" placeholder="Describe your equipment, model and symptoms..."></textarea>
+<p>Load the local AI model once, then describe your equipment problem.</p>
+<button id="load">Load Local AI Model</button>
+<div id="status">AI model is not loaded.</div>
+<textarea id="question" placeholder="Describe the equipment, model, symptoms and measurements..."></textarea>
 <br>
-<button onclick="diagnose()">Analyze Problem</button>
+<button id="analyze" disabled>Analyze Problem</button>
 <div id="result"></div>
+<p class="small">Prototype only. AI suggestions are not a substitute for an approved service manual or safety testing. Never work on energized equipment.</p>
 </main>
-<script>
-function diagnose(){
-const q=document.getElementById("question").value.trim();
-const r=document.getElementById("result");
-if(!q){r.textContent="Please describe the problem first.";return;}
-r.textContent=
-"Initial troubleshooting checklist:\n\n"+
-"1. Confirm the equipment model and specifications.\n"+
-"2. Check the power source and external connections.\n"+
-"3. Record error codes and visible symptoms.\n"+
-"4. Compare measurements with the service manual.\n"+
-"5. Do not touch live circuits or bypass safety protections.\n\n"+
-"Your description:\n"+q+
-"\n\nThis is a basic prototype, not an AI diagnosis yet.";
-}
+<script type="module">
+import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm";
+const MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+let engine = null;
+const loadButton = document.getElementById("load");
+const analyzeButton = document.getElementById("analyze");
+const status = document.getElementById("status");
+const result = document.getElementById("result");
+
+loadButton.addEventListener("click", async () => {
+  if (!("gpu" in navigator)) {
+    status.textContent = "WebGPU is not available in this browser.";
+    return;
+  }
+  loadButton.disabled = true;
+  status.textContent = "Preparing AI model. The first download may take several minutes. Keep this page open.";
+  try {
+    engine = await CreateMLCEngine(MODEL, {
+      initProgressCallback: (p) => {
+        status.textContent = p.text || "Downloading model...";
+      }
+    });
+    status.textContent = "AI model is ready on this device.";
+    analyzeButton.disabled = false;
+  } catch (e) {
+    status.textContent = "Could not load the model: " + (e?.message || String(e));
+    loadButton.disabled = false;
+  }
+});
+
+analyzeButton.addEventListener("click", async () => {
+  const q = document.getElementById("question").value.trim();
+  if (!q) {
+    result.textContent = "Please describe the problem first.";
+    return;
+  }
+  if (!engine) {
+    result.textContent = "Load the AI model first.";
+    return;
+  }
+  analyzeButton.disabled = true;
+  result.textContent = "Analyzing...";
+  try {
+    const response = await engine.chat.completions.create({
+      messages: [
+        {role:"system",content:"You are FixPilot AI, a cautious technical troubleshooting assistant. Ask one clarifying question if essential information is missing. Give safe, step-by-step checks. Never invent specifications, pinouts, readings, or certainty. Do not instruct users to touch live circuits, bypass protections, or return medical equipment to clinical use without qualified verification. Clearly state uncertainty."},
+        {role:"user",content:q}
+      ],
+      temperature:0.3,
+      max_tokens:500
+    });
+    result.textContent = response.choices?.[0]?.message?.content || "No response received.";
+  } catch (e) {
+    result.textContent = "Analysis failed: " + (e?.message || String(e));
+  } finally {
+    analyzeButton.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
